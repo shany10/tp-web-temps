@@ -1,7 +1,5 @@
 # tp-web-temps — API de commandes avec suivi temps réel# tp-web-temps — Contrat d'API REST
 
-
-
 Dépôt Git : https://github.com/shany10/tp-web-tempsBase : `http://localhost:3000`. Format : JSON (`Content-Type: application/json`).
 
 Ids numériques, dates `createdAt` au format ISO 8601.
@@ -10,7 +8,7 @@ Ids numériques, dates `createdAt` au format ISO 8601.
 
 ## Modèles
 
-```bash
+`````bash
 
 docker compose up --build -d   # construit et démarre sur http://localhost:3000```ts
 
@@ -164,39 +162,35 @@ Le flux d'une commande est fermé par le serveur après `delivered` ou `cancelle
 
 > Les intitulés F/B sont à rapprocher de l'énoncé du TP ; l'état reflète le code réel.}
 
-```
+`````
 
-| Id    | Fonctionnalité                                   | État    |
+| Id | Fonctionnalité | État |
 
 | ----- | ------------------------------------------------ | ------- |`PATCH /orders/1/status` `{ "status": "shipped" }` depuis `pending` → 422
 
-| F1    | Modèles et base de données (`data/db.json`)      | Terminé |
+| F1 | Modèles et base de données (`data/db.json`) | Terminé |
 
-| F2    | Création de commande (`POST /orders`)            | Terminé |```json
+| F2 | Création de commande (`POST /orders`) | Terminé |```json
 
-| F3    | Consultation d'une commande (`GET /orders/:id`)  | Terminé |{
+| F3 | Consultation d'une commande (`GET /orders/:id`) | Terminé |{
 
-| F4    | Validation des entrées                           | Terminé |  "error": {
+| F4 | Validation des entrées | Terminé | "error": {
 
-| F5    | Gestion du stock                                 | Terminé |    "code": "INVALID_TRANSITION",
+| F5 | Gestion du stock | Terminé | "code": "INVALID_TRANSITION",
 
-| F6    | Transitions de statut                            | Terminé |    "message": "pending -> shipped interdit"
+| F6 | Transitions de statut | Terminé | "message": "pending -> shipped interdit"
 
-| F7    | Annulation avec restitution du stock             | Terminé (via PATCH `cancelled`) |  }
+| F7 | Annulation avec restitution du stock | Terminé (via PATCH `cancelled`) | }
 
-| F8    | Flux SSE d'une commande                          | Terminé |}
+| F8 | Flux SSE d'une commande | Terminé |}
 
-| F9    | Page de suivi (`suivi.html`)                     | Terminé |```
+| F9 | Page de suivi (`suivi.html`) | Terminé |```
 
-| F10   | Tests (`src/tests`)                              | Terminé |
+| F10 | Tests (`src/tests`) | Terminé |
 
 | B1–B4 | Livraison automatique, flux de stock SSE, `Last-Event-ID`, keep-alive | Terminé |## Flux temps réel (SSE)
 
-
-
 Non implémentés : `GET /users`, `GET /products`, `GET /orders`, `POST /orders/:id/cancel`.`Content-Type: text/event-stream`. Chaque événement : `data: <JSON>\n\n`
-
-
 
 ## Rendu- `/orders/:id/stream` : `Order` complet à la connexion puis à chaque changement.
 
