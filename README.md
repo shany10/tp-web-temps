@@ -31,17 +31,17 @@ interface Order {
 
 ## Routes
 
-| Méthode | Route                | Corps                                          | Succès                                           | Erreurs       |
-| ------- | -------------------- | ---------------------------------------------- | ------------------------------------------------ | ------------- |
-| GET     | `/users`             | –                                              | 200 `User[]`                                     | –             |
-| GET     | `/products`          | –                                              | 200 `Product[]`                                  | –             |
-| GET     | `/orders`            | –                                              | 200 `Order[]`                                    | –             |
-| GET     | `/orders/:id`        | –                                              | 200 `Order`                                      | 400, 404      |
-| POST    | `/orders`            | `{ userId, items: [{ productId, quantity }] }` | 201 `Order` (status `pending`, stock décrémenté) | 400, 404, 409 |
-| PATCH   | `/orders/:id/status` | `{ status }`                                   | 200 `Order`                                      | 400, 404, 422 |
-| POST    | `/orders/:id/cancel` | –                                              | 200 `Order` (status `cancelled`, stock restitué) | 400, 404, 422 |
-| GET     | `/orders/:id/stream` | –                                              | SSE : événement à chaque changement de statut    | 400, 404      |
-| GET     | `/products/stream`   | –                                              | SSE : événement à chaque changement de stock     | –             |
+| Méthode | Route                | Corps                                          | Succès                                             | Erreurs       |
+| ------- | -------------------- | ---------------------------------------------- | -------------------------------------------------- | ------------- |
+| GET     | `/users`             | –                                              | 200 `User[]`                                       | –             |
+| GET     | `/products`          | –                                              | 200 `Product[]`                                    | –             |
+| GET     | `/orders`            | –                                              | 200 `Order[]`                                      | –             |
+| GET     | `/orders/:id`        | –                                              | 200 `Order`                                        | 400, 404      |
+| POST    | `/orders`            | `{ userId, items: [{ productId, quantity }] }` | 201 `Order` (status `preparing`, stock décrémenté) | 400, 404, 409 |
+| PATCH   | `/orders/:id/status` | `{ status }`                                   | 200 `Order`                                        | 400, 404, 422 |
+| POST    | `/orders/:id/cancel` | –                                              | 200 `Order` (status `cancelled`, stock restitué)   | 400, 404, 422 |
+| GET     | `/orders/:id/stream` | –                                              | SSE : événement à chaque changement de statut      | 400, 404      |
+| GET     | `/products/stream`   | –                                              | SSE : événement à chaque changement de stock       | –             |
 
 ## Transitions de statut autorisées
 
@@ -78,7 +78,7 @@ Format : `{ "error": { "code": string, "message": string } }`
   "id": 1,
   "userId": 1,
   "items": [{ "productId": 2, "quantity": 3 }],
-  "status": "pending",
+  "status": "preparing",
   "createdAt": "2026-12-01T10:00:00.000Z"
 }
 ```

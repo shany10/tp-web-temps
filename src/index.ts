@@ -1,9 +1,11 @@
 import express from "express";
 import path from "path";
 import { initDb } from "./db";
+import { ordersRouter } from "./orders";
 
 const app = express();
 app.use(express.json());
+app.use("/orders", ordersRouter);
 app.use(express.static(path.join(__dirname, "..", "public")));
 
 const port = process.env.PORT ?? 3000;

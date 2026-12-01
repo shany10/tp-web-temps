@@ -1,4 +1,9 @@
-export type Status = "pending" | "preparing" | "shipped" | "delivered";
+export type Status =
+  | "pending"
+  | "preparing"
+  | "shipped"
+  | "delivered"
+  | "cancelled";
 
 export interface User {
   id: number;
