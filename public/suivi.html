@@ -49,6 +49,9 @@
         $("order").hidden = false;
       }
 
+      const isFinal = (o) =>
+        o.status === "delivered" || o.status === "cancelled";
+
       function listen(id) {
         const es = new EventSource(`/orders/${id}/events`);
         for (const ev of [
@@ -56,7 +59,14 @@
           "order-status-changed",
           "order-cancelled",
         ]) {
-          es.addEventListener(ev, (e) => render(JSON.parse(e.data)));
+          es.addEventListener(ev, (e) => {
+            const o = JSON.parse(e.data);
+            render(o);
+            if (isFinal(o)) {
+              es.close();
+              $("live").textContent = "Commande terminée, suivi arrêté";
+            }
+          });
         }
         es.onopen = () => ($("live").textContent = "Suivi en direct actif");
         es.onerror = () =>
@@ -80,6 +90,10 @@
                 : body.error?.message || "Erreur inattendue.",
             );
           render(body);
+          if (isFinal(body)) {
+            $("live").textContent = "Commande terminée, suivi arrêté";
+            return;
+          }
           listen(id);
         } catch {
           showError("Impossible de contacter le serveur.");

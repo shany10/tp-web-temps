@@ -26,13 +26,18 @@ ordersRouter.get("/:id", async (req, res) => {
   }
 });
 
-ordersRouter.get("/:id/events", (req, res) => {
+ordersRouter.get("/:id/events", async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) {
     res.status(400).json({ error: "INVALID_INPUT", message: "id invalide" });
     return;
   }
-  subscribeOrder(id, res);
+  const orders = await db.getObject<Order[]>("/orders");
+  const order = orders.find((o) => o.id === id);
+  const finished =
+    order?.status === "delivered" || order?.status === "cancelled";
+  const lastEventId = req.header("Last-Event-ID");
+  subscribeOrder(id, res, lastEventId, finished);
 });
 
 ordersRouter.patch("/:id/status", async (req, res) => {
