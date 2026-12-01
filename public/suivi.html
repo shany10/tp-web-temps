@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Suivi de commande</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1>Suivi de commande</h1>
+    <p id="error" style="color: red" hidden></p>
+    <section id="order" hidden>
+      <p>Commande n° <strong id="id"></strong></p>
+      <p>Client : <span id="user"></span></p>
+      <p>Créée le : <span id="created"></span></p>
+      <p>Statut : <strong id="status"></strong></p>
+      <ul id="items"></ul>
+      <p><small id="live"></small></p>
+    </section>
+
+    <script>
+      const LABELS = {
+        pending: "En attente",
+        preparing: "En préparation",
+        shipped: "Expédiée",
+        delivered: "Livrée",
+        cancelled: "Annulée",
+      };
+      const $ = (id) => document.getElementById(id);
+
+      function showError(msg) {
+        $("order").hidden = true;
+        $("error").hidden = false;
+        $("error").textContent = msg;
+      }
+
+      function render(order) {
+        $("id").textContent = order.id;
+        $("user").textContent = order.userId;
+        $("created").textContent = new Date(order.createdAt).toLocaleString(
+          "fr-FR",
+        );
+        $("status").textContent = LABELS[order.status] || order.status;
+        $("items").innerHTML = "";
+        for (const i of order.items) {
+          const li = document.createElement("li");
+          li.textContent = `Produit ${i.productId} × ${i.quantity}`;
+          $("items").appendChild(li);
+        }
+        $("order").hidden = false;
+      }
+
+      function listen(id) {
+        const es = new EventSource(`/orders/${id}/events`);
+        for (const ev of [
+          "order-created",
+          "order-status-changed",
+          "order-cancelled",
+        ]) {
+          es.addEventListener(ev, (e) => render(JSON.parse(e.data)));
+        }
+        es.onopen = () => ($("live").textContent = "Suivi en direct actif");
+        es.onerror = () =>
+          ($("live").textContent = "Connexion perdue, reconnexion…");
+      }
+
+      async function init() {
+        const raw = new URLSearchParams(location.search).get("id");
+        const id = Number(raw);
+        if (!Number.isInteger(id) || id <= 0)
+          return showError(
+            "Identifiant de commande manquant ou invalide (ex: suivi.html?id=1).",
+          );
+        try {
+          const res = await fetch(`/orders/${id}`);
+          const body = await res.json();
+          if (!res.ok)
+            return showError(
+              res.status === 404
+                ? `La commande n°${id} n'existe pas.`
+                : body.error?.message || "Erreur inattendue.",
+            );
+          render(body);
+          listen(id);
+        } catch {
+          showError("Impossible de contacter le serveur.");
+        }
+      }
+      init();
+    </script>
+  </body>
+</html>
