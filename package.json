@@ -17,18 +17,19 @@
   "author": "",
   "license": "ISC",
   "type": "commonjs",
+  "engines": { "node": ">=18" },
   "bugs": {
     "url": "https://github.com/shany10/tp-web-temps/issues"
   },
   "homepage": "https://github.com/shany10/tp-web-temps#readme",
   "dependencies": {
-    "express": "^5.3.0",
+    "express": "^5.1.0",
     "node-json-db": "^2.3.0"
   },
   "devDependencies": {
-    "@types/express": "^5.0.6",
-    "@types/node": "^26.6.11",
-    "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
   }
 }
