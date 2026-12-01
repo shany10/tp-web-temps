@@ -28,8 +28,7 @@ function open(res: Response): void {
     Connection: "keep-alive",
   });
   res.flushHeaders();
-  res.write(`retry: ${RETRY_MS}\n\n`);
-  res.write(": connected\n\n");
+  res.write(`retry: ${RETRY_MS}\n: connected\n\n`);
 }
 
 export function subscribeOrder(

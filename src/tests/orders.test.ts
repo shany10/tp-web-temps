@@ -74,8 +74,9 @@ async function readEvents(
   }
   return buf
     .split("\n\n")
-    .filter((b) => b.startsWith("event:"))
-    .map((b) => b.split("\n")[0]!.slice(7));
+    .map((b) => b.split("\n").find((l) => l.startsWith("event:")))
+    .filter((l): l is string => !!l)
+    .map((l) => l.slice(7));
 }
 
 test("POST /orders crée une commande (201)", async () => {
