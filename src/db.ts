@@ -1,7 +1,9 @@
 import { JsonDB, Config } from "node-json-db";
 import type { User, Product, Order } from "./types";
 
-export const db = new JsonDB(new Config("data/db", true, true, "/"));
+export const db = new JsonDB(
+  new Config(process.env.DB_FILE ?? "data/db", true, true, "/"),
+);
 
 async function initPath<T>(path: string, defaults: T): Promise<void> {
   if (!(await db.exists(path))) {

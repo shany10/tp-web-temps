@@ -2,6 +2,7 @@ import { db } from "../db";
 import type { User, Product, Order } from "../types";
 import { ApiError } from "./errors";
 import { isPositiveInt, parseBody } from "./validation";
+import { publishOrder, publishStock } from "./sse";
 
 let queue: Promise<unknown> = Promise.resolve();
 export function exclusive<T>(fn: () => Promise<T>): Promise<T> {
@@ -51,6 +52,8 @@ export async function createOrder(body: unknown): Promise<Order> {
   };
   await db.push("/products", updated);
   await db.push("/orders", [...orders, order]);
+  publishOrder(order.id, "order-created", order);
+  publishStock(updated.filter((p) => requested.has(p.id)));
   return order;
 }
 
@@ -81,6 +84,7 @@ export async function updateStatus(
   if (!order)
     throw new ApiError(404, "NOT_FOUND", `Commande ${id} introuvable`);
 
+  let restoredProducts: Product[] = [];
   if (status === "cancelled") {
     if (order.status !== "preparing")
       throw new ApiError(
@@ -96,6 +100,9 @@ export async function updateStatus(
       return qty ? { ...p, stock: p.stock + qty } : p;
     });
     await db.push("/products", restored);
+    restoredProducts = restored.filter((p) =>
+      order.items.some((i) => i.productId === p.id),
+    );
   } else if (NEXT_STATUS[order.status] !== status) {
     throw new ApiError(
       409,
@@ -109,5 +116,11 @@ export async function updateStatus(
     "/orders",
     orders.map((o) => (o.id === id ? updated : o)),
   );
+  publishOrder(
+    id,
+    status === "cancelled" ? "order-cancelled" : "order-status-changed",
+    updated,
+  );
+  if (restoredProducts.length) publishStock(restoredProducts);
   return updated;
 }
