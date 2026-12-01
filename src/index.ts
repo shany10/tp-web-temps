@@ -1,7 +1,7 @@
 import express from "express";
 import path from "path";
 import { initDb } from "./db";
-import { ordersRouter } from "./orders";
+import { ordersRouter } from "./routes/orders";
 
 const app = express();
 app.use(express.json());
