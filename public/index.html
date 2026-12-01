@@ -3,8 +3,151 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TP Web</title>
+    <title>Nouvelle commande</title>
     <link rel="stylesheet" href="style.css" />
   </head>
-  <body></body>
+  <body>
+    <main class="container">
+      <h1>Nouvelle commande</h1>
+      <form id="form">
+        <label
+          >Utilisateur
+          <select id="user" required></select>
+        </label>
+
+        <h2>Articles</h2>
+        <div id="items"></div>
+        <button type="button" id="add">+ Ajouter un article</button>
+
+        <button type="submit" class="primary">Créer la commande</button>
+      </form>
+      <p id="message" role="status"></p>
+
+      <h2>Stock en direct <small id="live">(connexion…)</small></h2>
+      <table id="stock">
+        <thead>
+          <tr>
+            <th>Produit</th>
+            <th>Stock</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </main>
+
+    <script>
+      const userSel = document.getElementById("user");
+      const itemsDiv = document.getElementById("items");
+      const msg = document.getElementById("message");
+      let products = [];
+
+      function showMsg(text, ok) {
+        msg.className = ok ? "ok" : "error";
+        msg.innerHTML = text;
+      }
+
+      function addRow() {
+        const row = document.createElement("div");
+        row.className = "row";
+        const sel = document.createElement("select");
+        sel.innerHTML = products
+          .map(
+            (p) =>
+              `<option value="${p.id}">${p.name} (stock : ${p.stock})</option>`,
+          )
+          .join("");
+        const qty = document.createElement("input");
+        qty.type = "number";
+        qty.min = "1";
+        qty.value = "1";
+        const rm = document.createElement("button");
+        rm.type = "button";
+        rm.textContent = "✕";
+        rm.onclick = () => row.remove();
+        row.append(sel, qty, rm);
+        itemsDiv.append(row);
+      }
+
+      async function load() {
+        const [users, prods] = await Promise.all([
+          fetch("/users").then((r) => r.json()),
+          fetch("/products").then((r) => r.json()),
+        ]);
+        products = prods;
+        renderStock();
+        userSel.innerHTML = users
+          .map((u) => `<option value="${u.id}">${u.name}</option>`)
+          .join("");
+        itemsDiv.innerHTML = "";
+        addRow();
+      }
+
+      const stockBody = document.querySelector("#stock tbody");
+      const live = document.getElementById("live");
+
+      function renderStock() {
+        stockBody.innerHTML = products
+          .map(
+            (p) =>
+              `<tr id="p${p.id}"><td>${p.name}</td><td>${p.stock}</td></tr>`,
+          )
+          .join("");
+      }
+
+      function refreshOptions() {
+        for (const sel of itemsDiv.querySelectorAll("select")) {
+          for (const opt of sel.options) {
+            const p = products.find((x) => x.id === Number(opt.value));
+            if (p) opt.textContent = `${p.name} (stock : ${p.stock})`;
+          }
+        }
+      }
+
+      const es = new EventSource("/orders/stock/events");
+      es.onopen = () => (live.textContent = "(en direct)");
+      es.onerror = () => (live.textContent = "(reconnexion…)");
+      es.addEventListener("stock-updated", (e) => {
+        for (const upd of JSON.parse(e.data)) {
+          const p = products.find((x) => x.id === upd.id);
+          if (p) p.stock = upd.stock;
+          else products.push(upd);
+          const row = document.getElementById("p" + upd.id);
+          if (row) {
+            row.lastElementChild.textContent = upd.stock;
+            row.classList.remove("flash");
+            void row.offsetWidth;
+            row.classList.add("flash");
+          }
+        }
+        refreshOptions();
+      });
+
+      document.getElementById("add").onclick = addRow;
+
+      document.getElementById("form").onsubmit = async (e) => {
+        e.preventDefault();
+        const items = [...itemsDiv.querySelectorAll(".row")].map((row) => ({
+          productId: Number(row.querySelector("select").value),
+          quantity: Number(row.querySelector("input").value),
+        }));
+        const res = await fetch("/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId: Number(userSel.value), items }),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showMsg(
+            `Commande n°${data.id} créée. <a href="suivi.html?id=${data.id}">Suivre la commande</a>`,
+            true,
+          );
+          load();
+        } else {
+          showMsg(`${data.error ?? "Erreur"} : ${data.message ?? ""}`, false);
+        }
+      };
+
+      load();
+    </script>
+  </body>
 </html>

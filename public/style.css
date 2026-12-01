@@ -2,3 +2,83 @@ body {
   font-family: system-ui, sans-serif;
   margin: 0;
 }
+
+.container {
+  max-width: 520px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+form label {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+select,
+input,
+button {
+  font: inherit;
+  padding: 0.4rem 0.6rem;
+}
+
+.row {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.row select {
+  flex: 1;
+}
+
+.row input {
+  width: 5rem;
+}
+
+button.primary {
+  display: block;
+  margin-top: 1.5rem;
+  background: #2563eb;
+  color: #fff;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.4rem;
+  border-bottom: 1px solid #ddd;
+}
+
+small {
+  font-weight: normal;
+  color: #666;
+}
+
+.flash {
+  animation: flash 1.2s;
+}
+
+@keyframes flash {
+  from {
+    background: #fde68a;
+  }
+  to {
+    background: transparent;
+  }
+}
+
+#message.ok {
+  color: #15803d;
+}
+
+#message.error {
+  color: #b91c1c;
+}
